@@ -36,7 +36,7 @@ function tocTruoc(g, k) {
 function mat(g, e, m, c, t) {
   g.save(); g.translate(20, 6); const nhay = (t % 3.1) < .11 && !['soc', 'cuoi'].includes(e), D = (a, b) => ({ x: a, y: b });
   const L = D(-46, -18), R = D(42, -18);
-  const mt = (p, a, b, r, dx = 4, dy = 2) => { if (nhay) return co(g, p.x - a, p.y, p.x, p.y + 6, p.x + a, p.y, 8); elip(g, p.x, p.y, a, b, '#fff', 6); elip(g, p.x + dx, p.y + dy, r, r, DEN); elip(g, p.x + dx - r * .3, p.y + dy - r * .35, r * .3, r * .3, '#fff'); };
+  const mt = (p, a, b, r, dx = 4, dy = 2) => { if(c.matTo){a*=c.matTo;b*=c.matTo;r*=c.matTo} if (nhay) return co(g, p.x - a, p.y, p.x, p.y + 6, p.x + a, p.y, 8); elip(g, p.x, p.y, a, b, '#fff', 6); elip(g, p.x + dx, p.y + dy, r, r, DEN); elip(g, p.x + dx - r * .3, p.y + dy - r * .35, r * .3, r * .3, '#fff'); };
   const hoc = () => { co(g, -28, 26, -52, 40, -50, 66, 6); co(g, 40, 26, 62, 40, 58, 66, 6); };       // nếp má kiểu ảnh chế
   const mui = () => { co(g, 4, 2, 20, 26, 2, 30, 7); };
   let my = 58, mx = 4;
@@ -99,8 +99,9 @@ function nguoi(g, ten, p) {
   const T2 = chi(g, 50 * bung, vaiY, tp[0] + dw, tp[1], 1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.cam) { g.save(); g.translate(T2[0], T2[1]); p.cam(g, T2[2]); g.restore(); }
   // đầu
   g.save(); g.translate(0, -214 + tho); g.rotate((p.dau || 0) + (m > .1 ? Math.sin(t * 17) * .018 : 0)); g.translate(0, -112 - m * 5); g.scale(1 + m * .015, 1 - m * .012);
+  if (c.dangMat === 'dai') g.scale(.94,1.08);
   if (!daiToc) tocSau(g, c.toc, c); if (c.toc !== 'non') { elip(g, -126, 12, 20, 26, c.da, 7); elip(g, 124, 12, 16, 24, c.da, 7); }
-  const H = 'M-128 -4C-132 -96 -70 -130 0 -130C74 -130 134 -92 128 0C126 44 118 84 84 104C50 120 -44 122 -82 106C-120 88 -126 42 -128 -4Z'; duong(g, H, c.da, 9);
+  const H = c.dangMat === 'vuong' ? 'M-128 -4Q-128 -130 0 -130Q128 -130 128 0L125 63Q122 110 76 113L-76 113Q-125 110 -126 63Z' : 'M-128 -4C-132 -96 -70 -130 0 -130C74 -130 134 -92 128 0C126 44 118 84 84 104C50 120 -44 122 -82 106C-120 88 -126 42 -128 -4Z'; duong(g, H, c.da, 9);
   g.save(); g.clip(new Path2D(H)); g.globalAlpha = .13; duong(g, 'M-140 -20C-118 60 -60 104 60 104L60 140L-150 140Z', '#a0522d'); g.globalAlpha = 1; if (c.ban) { g.globalAlpha = .55; elip(g, -86, 46, 17, 9, '#a8a196', 0, .4); elip(g, 88, -48, 11, 7, '#a8a196'); g.globalAlpha = 1; } g.restore();
   mat(g, p.e || 'vua', m, c, t); tocTruoc(g, c.toc, c); if (c.khuyen) [-122, 126].forEach(x => elip(g, x, 46, 8, 11, c.khuyen, 4)); if (c.tai) { duong(g, 'M126 20C134 60 120 90 100 120', 0, 5, '#fff'); } g.restore(); if (c.gay && !p.cam) { duong(g, `M${T2[0]} ${T2[1] - 24}L${T2[0] + 6} -2`, 0, 17); duong(g, `M${T2[0]} ${T2[1] - 24}L${T2[0] + 6} -2`, 0, 9, '#7a4a22'); elip(g, T2[0], T2[1] - 24, 15, 13, '#e8b42e', 5); }
   if (!sau) { const Q = chi(g, -50 * bung, vaiY, tt[0], tt[1], -1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.camT) { g.save(); g.translate(Q[0], Q[1]); p.camT(g, Q[2]); g.restore(); } }
