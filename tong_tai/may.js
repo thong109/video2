@@ -41,6 +41,8 @@ function taoMauVai(v) {
     matTo:pick('matTo',[1,.82,1.13]),e:pick('e',['n','lanh','cuoi','thuong','gian','soc','khoc']),
     kinh:v.kinh===1,kinhden:v.kinh===2,ria:v.ria?mau:null,khuyen:v.khuyen?'#f4b735':null,ngoc:!!v.ngoc};
   if(['dam','bao','giap'].includes(do_))c.vay=quan;
+  c.style=pick('style',['classic','kawaii','anime','comic','manga','pixel','sticker','ghost']);
+  if(c.style==='ghost')c.da='#d1decc';
   return c;
 }
 function doc(s) { // kịch bản chữ -> danh sách cảnh

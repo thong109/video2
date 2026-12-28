@@ -92,9 +92,54 @@ tocTruoc = function (g, k, c = {}) {
   if (c.muyta) { duong(g, 'M-66 -116L-54 -170Q0 -184 54 -170L66 -116Q0 -134 -66 -116Z', '#fff', 6); g.fillStyle = '#d3222f'; g.fillRect(-6, -164, 12, 34); g.fillRect(-17, -153, 34, 12); }
   if (c.voan) { duong(g, 'M-72 -120Q0 -158 72 -120L58 -150L34 -138L0 -168L-34 -138L-58 -150Z', '#eef3f8', 5); [-34, 0, 34].forEach(x => elip(g, x, -138, 5, 5, '#8fd0f5', 2)); }
 };
+function matCachDieu(g,e,m,c,t){
+  const cute=c.style==='kawaii',ghost=c.style==='ghost',sad=['khoc','thuong'].includes(e);
+  const wide=e==='soc',angry=e==='gian',smile=e==='cuoi',blink=t%3.1<.11&&!wide;
+  g.save();g.translate(18,4);
+  for(const side of [-1,1]){
+    g.save();g.translate(side*46,-12);g.scale(side,1);
+    const z=(wide?1.13:1)*c.matTo;
+    if(cute)elip(g,20,42,21,10,'#ef8c8e');
+    if(ghost){
+      elip(g,0,7,32,35,'#8d9990');
+      for(const x of [-15,0,13])co(g,x,14,x-3,39,x+6,52+9*Math.cos(x),3,'#566564');
+    }
+    if(blink||smile)co(g,-23,5,0,smile?-25:9,23,5,8);
+    else{
+      g.save();g.scale(z,z*(e==='lanh'?.69:1));
+      if(cute||ghost){
+        elip(g,0,0,cute?19:28,cute?27:30,ghost?'#171729':'#39242c');
+        if(ghost)elip(g,-2,3,wide?9:5,wide?10:6,'#e34945');
+        else {elip(g,-6,-10,7,9,'#fff');elip(g,6,11,3,4,'#ffdfd0')}
+      }else{
+        duong(g,'M-27 4Q-23 -38 28 -23Q29 25 0 28Q-24 25 -27 4Z','#fff',4);
+        elip(g,0,1,18,25,'#222037');elip(g,0,8,14,16,'#417996');
+        elip(g,-1,-1,10,16,'#17132b');elip(g,-7,-10,7,8,'#fff');elip(g,8,12,4,4,'#dcfbff');
+        duong(g,'M-29 7Q-26 -36 23 -28L40 -35L27 -20Q-14 -30 -29 7Z','#241927');
+      }
+      g.restore();
+      if(e==='khoc')duong(g,'M6 24Q-1 46 6 55Q22 54 13 25Z','#84ceec',2);
+    }
+    const a=angry?14:sad?-12:0;
+    co(g,-19,-43+a,0,wide?-72:-51,22,-43-a,angry?9:5,c.mau);
+    g.restore()
+  }
+  const open=Math.max(m,wide?.8:0),y=cute?45:55;
+  if(open>.08){
+    elip(g,0,y,wide?16:22,5+21*open,'#571c2a',5);
+    if(open>.4)elip(g,0,y+10*open,10,6*open,'#f28797');
+  }else if(cute&&!sad&&!angry)duong(g,'M-18 43Q-9 57 0 43Q9 57 18 43',null,5);
+  else co(g,-18,y,0,y+(sad||angry?-16:smile?23:5),18,y,5);
+  if(c.kinh||c.kinhden){
+    for(const x of [-46,46])elip(g,x,-12,35,33,c.kinhden?'#252537':null,5);
+    co(g,-11,-14,0,-20,11,-14,5)
+  }
+  g.restore()
+}
 mat = function (g, e, m, c, t) {
   const L = { x: -26, y: -12 }, R = { x: 62, y: -12 };
-  if (e === 'lanh' && !c.kinhden) { // lạnh lùng
+  if(['kawaii','anime','ghost'].includes(c.style))matCachDieu(g,e,m,c,t);
+  else if (e === 'lanh' && !c.kinhden) { // lạnh lùng
     g.save(); g.translate(20, 6); for (const p of [{ x: -46, y: -16 }, { x: 42, y: -16 }]) { g.save(); g.beginPath(); g.rect(p.x - 40, p.y - 8, 80, 40); g.clip(); elip(g, p.x, p.y, 27, 19, '#fff', 6); elip(g, p.x + 2, p.y + 2, 11, 12, DEN); elip(g, p.x - 2, p.y - 2, 3.5, 3.5, '#fff'); g.restore(); co(g, p.x - 32, p.y - 5, p.x, p.y - 14, p.x + 32, p.y - 5, 10); } co(g, -82, -56, -50, -58, -16, -38, 16); co(g, 80, -56, 48, -58, 14, -38, 16); co(g, 4, 2, 20, 26, 2, 30, 7); if (m < .12) co(g, -18, 62, 6, 58, 30, 62, 9); g.restore(); if (m >= .12) _mieng(g, m); 
   } else if (e === 'khoc' || e === 'yeu' ) {
     g.save(); g.translate(20, 6); const y = e === 'yeu'; for (const x of [-46, 42]) { elip(g, x, -18, 27, 30, '#fff', 6); elip(g, x + 2, -14, 18, 21, DEN); elip(g, x - 5, -23, 7, 8, '#fff'); elip(g, x + 8, -6, 4, 4, '#fff'); if (!y) { duong(g, `M${x - 14} 14C${x - 18} 50 ${x - 14} 84 ${x - 12} 100L${x + 10} 100C${x + 12} 80 ${x + 14} 44 ${x + 12} 14Z`, '#8fd0f5', 4); } } if (y) { co(g, -76, -62, -48, -76, -20, -64, 9); co(g, 18, -64, 44, -76, 72, -62, 9); } else { co(g, -80, -46, -50, -72, -20, -74, 11); co(g, 18, -74, 46, -72, 76, -46, 11); } co(g, 4, 4, 18, 24, 2, 28, 6); if (m < .12) y ? co(g, -16, 54, 6, 74, 28, 54, 8) : co(g, -20, 68, 6, 46, 32, 68, 9); g.globalAlpha = .45; elip(g, -76, 26, 20, 12, '#f08a7c'); elip(g, 74, 26, 20, 12, '#f08a7c'); g.globalAlpha = 1; g.restore(); if (m >= .12) _mieng(g, m);
@@ -122,7 +167,36 @@ function aoThem(g, c, bung) { // chạy khi đã cắt theo thân
   if (c.do === 'giap') { for (let y = -196; y < -80; y += 22) for (let x = -72 + ((y / 22) % 2 ? 11 : 0); x < 84; x += 22) duong(g, `M${x} ${y}h20v12q-10 12 -20 0z`, '#a5b0bd', 3); elip(g, 6, -158, 24, 24, '#e8b42e', 6); elip(g, 6, -158, 11, 11, '#a8201e', 4); duong(g, 'M-90 -104h190v22h-190z', '#6b2a1f', 5); }
   if (c.ngoc) for (let i = 0; i < 9; i++) elip(g, -30 + i * 9, -204 + Math.sin(i / 8 * Math.PI) * 24, 6, 6, '#fff', 3);
 }
-// bản mở rộng của nguoi(): cùng cách gọi, thêm váy, áo choàng, đạo cụ, cỡ người
+// Tách lớp nhân vật để hiệu ứng không làm đổi nền hoặc phụ đề.
+const lopVai=new Map();
+function veKieu(g,ten,p,style){
+  const pixel=style==='pixel',size=pixel?104:832,scale=size/832;
+  if(!lopVai.has(size)){
+    const cv=document.createElement('canvas');cv.width=cv.height=size;
+    const ctx=cv.getContext('2d'),tile=document.createElement('canvas');
+    tile.width=tile.height=10;elip(tile.getContext('2d'),5,5,2,2,'#17131b');
+    lopVai.set(size,{cv,ctx,dots:ctx.createPattern(tile,'repeat')})
+  }
+  const {cv,ctx,dots}=lopVai.get(size);
+  ctx.clearRect(0,0,size,size);
+  _ng(ctx,ten,{...p,x:416*scale,y:596*scale,s:scale});
+  if(style==='comic'||style==='manga'){
+    ctx.save();ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=style==='manga'?.38:.26;
+    ctx.fillStyle=dots;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(515,0);ctx.lineTo(284,832);ctx.lineTo(0,832);ctx.fill();ctx.restore()
+  }
+  g.save();g.translate(p.x,p.y);g.scale(p.s,p.s);
+  if(pixel)g.imageSmoothingEnabled=false;
+  if(style==='sticker'){
+    ctx.save();ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,size,size);ctx.restore();
+    for(let i=0;i<12;i++)g.drawImage(cv,-416+13*Math.cos(i*Math.PI/6),-596+13*Math.sin(i*Math.PI/6));
+    ctx.clearRect(0,0,size,size);_ng(ctx,ten,{...p,x:416,y:596,s:1})
+  }
+  if(style==='manga')g.filter='grayscale(1) contrast(1.55)';
+  if(style==='comic')g.filter='saturate(1.8) contrast(1.18) drop-shadow(7px 5px #312036)';
+  g.drawImage(cv,-416,-596,832,832);g.restore()
+}
 nguoi = function (g, ten, p) {
-  const c = AI[ten]; _ng(g, ten, { ...p, s: (p.s || 1) * (c.be || c.to || 1) });
+  const c = AI[ten],pose={...p,s:(p.s||1)*(c.be||c.to||1)};
+  if(['manga','comic','pixel','sticker'].includes(c.style))return veKieu(g,ten,pose,c.style);
+  _ng(g,ten,pose);
 };
