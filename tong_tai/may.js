@@ -43,6 +43,11 @@ function taoMauVai(v) {
   if(['dam','bao','giap'].includes(do_))c.vay=quan;
   c.style=pick('style',['classic','kawaii','anime','comic','manga','pixel','sticker','ghost']);
   if(c.style==='ghost')c.da='#d1decc';
+  const job=ngheKT.get(v.nghe);
+  c.td=c.vien;
+  if(job){
+    c.nghe=job[0];c.muNghe=job[7];c.dauNghe=job[8];c.khau=job[8]==='mask';
+  }
   return c;
 }
 function doc(s) { // kịch bản chữ -> danh sách cảnh

@@ -91,6 +91,7 @@ tocTruoc = function (g, k, c = {}) {
   if (k === 'mu') { duong(g, 'M-124 -20C-124 -60 -112 -78 -100 -84L100 -84C112 -78 124 -60 124 -20L108 -70L-108 -70Z', '#2a2320', 5); duong(g, 'M-122 -74Q-128 -160 0 -166Q128 -160 122 -74Z', '#26365a', 7); duong(g, 'M-116 -78Q20 -104 150 -62Q90 -50 -116 -62Z', '#17203a', 6); elip(g, 8, -124, 17, 17, '#ffcf33', 5); }
   if (c.muyta) { duong(g, 'M-66 -116L-54 -170Q0 -184 54 -170L66 -116Q0 -134 -66 -116Z', '#fff', 6); g.fillStyle = '#d3222f'; g.fillRect(-6, -164, 12, 34); g.fillRect(-17, -153, 34, 12); }
   if (c.voan) { duong(g, 'M-72 -120Q0 -158 72 -120L58 -150L34 -138L0 -168L-34 -138L-58 -150Z', '#eef3f8', 5); [-34, 0, 34].forEach(x => elip(g, x, -138, 5, 5, '#8fd0f5', 2)); }
+  if(c.muNghe)muNghe(g,c);
 };
 function matCachDieu(g,e,m,c,t){
   const cute=c.style==='kawaii',ghost=c.style==='ghost',sad=['khoc','thuong'].includes(e);
@@ -165,6 +166,7 @@ function aoThem(g, c, bung) { // chạy khi đã cắt theo thân
   if (c.do === 'dai') { duong(g, 'M6 -222L6 -70', 0, 5, '#4a4a55'); duong(g, 'M-60 -212L58 -100', 0, 13, '#4a3a30'); duong(g, 'M-80 -100h170v16h-170z', '#4a3a30', 4); }
   if (c.do === 'bao') { duong(g, 'M-30 -230L10 -120L44 -230Z', '#fffdf6', 5); duong(g, 'M-36 -226L18 -104', 0, 20); duong(g, 'M-36 -226L18 -104', 0, 12, V); duong(g, 'M48 -226L4 -122', 0, 20); duong(g, 'M48 -226L4 -122', 0, 12, V); duong(g, 'M-90 -112h190v30h-190z', V, 5); elip(g, 6, -97, 10, 10, '#4fc0a0', 4); if (c.theu) [-46, 56].forEach(x => { elip(g, x, -150, 15, 15, c.theu, 3); elip(g, x, -150, 8, 8, c.ao, 2); }); }
   if (c.do === 'giap') { for (let y = -196; y < -80; y += 22) for (let x = -72 + ((y / 22) % 2 ? 11 : 0); x < 84; x += 22) duong(g, `M${x} ${y}h20v12q-10 12 -20 0z`, '#a5b0bd', 3); elip(g, 6, -158, 24, 24, '#e8b42e', 6); elip(g, 6, -158, 11, 11, '#a8201e', 4); duong(g, 'M-90 -104h190v22h-190z', '#6b2a1f', 5); }
+  if(c.dauNghe)dauNghe(g,c);
   if (c.ngoc) for (let i = 0; i < 9; i++) elip(g, -30 + i * 9, -204 + Math.sin(i / 8 * Math.PI) * 24, 6, 6, '#fff', 3);
 }
 // Tách lớp nhân vật để hiệu ứng không làm đổi nền hoặc phụ đề.
@@ -200,3 +202,90 @@ nguoi = function (g, ten, p) {
   if(['manga','comic','pixel','sticker'].includes(c.style))return veKieu(g,ten,pose,c.style);
   _ng(g,ten,pose);
 };
+
+// Mỗi nghề chỉ thay đồng phục và đạo cụ, dùng chung khung xương.
+const NGHE_KT = [
+ // mã, tên, nhóm, áo, màu áo, quần, điểm nhấn, mũ, chi tiết
+ ['doctor','Bác sĩ','Y tế','blouse','ffffff','49768a','38a8a4','','steth'],
+ ['nurse','Điều dưỡng','Y tế','nut','99ddda','f1fff9','24898d','nurse','id'],
+ ['surgery','Bác sĩ phẫu thuật','Y tế','nut','248c88','176e71','a0efdc','scrub','mask'],
+ ['medic','Cấp cứu','Y tế','linh','f2f6fa','17375c','ef5b35','cap','rescue'],
+ ['police','Cảnh sát','An ninh & cứu hộ','linh','49754d','304b36','e9b637','peak','badge'],
+ ['guard','Bảo vệ','An ninh & cứu hộ','linh','8fb8dc','243656','f3ca54','peak','shield'],
+ ['fire','Lính cứu hỏa','An ninh & cứu hộ','linh','b52e25','333d55','ffdb35','hard','rescue'],
+ ['army','Bộ đội','An ninh & cứu hộ','linh','596c3c','35432d','e5b943','army','belt'],
+ ['builder','Thợ xây','Kỹ thuật','nut','ef792b','354862','ffda29','hard','safety'],
+ ['engineer','Kỹ sư','Kỹ thuật','nut','496d9b','354258','f4f4ee','hard','id'],
+ ['mechanic','Thợ máy','Kỹ thuật','tapde','45699b','243858','274570','cap','tools'],
+ ['electric','Thợ điện','Kỹ thuật','linh','315387','223350','f99932','hard','bolt'],
+ ['farmer','Nông dân','Nông nghiệp & dịch vụ','tau','8d5034','392e30','f2cb7a','non','scarf'],
+ ['gardener','Người làm vườn','Nông nghiệp & dịch vụ','tapde','ebc275','536344','40734e','straw','leaf'],
+ ['cook','Đầu bếp','Nông nghiệp & dịch vụ','nut','fffaf1','333441','bf2435','chef','chef'],
+ ['baker','Thợ bánh','Nông nghiệp & dịch vụ','tapde','fff4de','ac7653','bf7358','chef','bread'],
+ ['barista','Pha chế','Nông nghiệp & dịch vụ','tapde','f7e7ca','44302a','613d2c','','coffee'],
+ ['waiter','Phục vụ','Nông nghiệp & dịch vụ','vestno','272731','1c202d','f2c450','','tag'],
+ ['seller','Thu ngân','Nông nghiệp & dịch vụ','tapde','fbf4de','453937','b83247','cap','tag'],
+ ['pilot','Phi công','Giao thông','vest','1b3053','14203b','f4c14c','peak','wings'],
+ ['flight','Tiếp viên','Giao thông','dam','ab2846','81253b','f4d489','side','scarf'],
+ ['delivery','Giao hàng','Giao thông','hoodie','f58024','2c3d56','f36d1d','bike','parcel'],
+ ['driver','Tài xế','Giao thông','nut','b6d9e0','354359','376698','cap','id'],
+ ['sailor','Thủy thủ','Giao thông','nut','ffffff','273451','243b74','sail','scarf'],
+ ['teacher','Giáo viên','Văn phòng & giáo dục','nut','eed5aa','5a4551','905c42','','books'],
+ ['student','Sinh viên','Văn phòng & giáo dục','hoodie','5267a0','263553','e3bb59','','bag'],
+ ['office','Nhân viên văn phòng','Văn phòng & giáo dục','nut','e1edf7','394064','32559d','','id'],
+ ['boss','Giám đốc','Văn phòng & giáo dục','vest','232739','1c2032','a33442','','pin'],
+ ['law','Luật sư','Văn phòng & giáo dục','vest','23252f','1f2128','fdfbf2','','law'],
+ ['artist','Họa sĩ','Nghệ thuật & truyền thông','tapde','e4b047','343755','f0e3bd','beret','paint'],
+ ['photo','Nhiếp ảnh gia','Nghệ thuật & truyền thông','nut','555969','222932','ea9c41','','camera'],
+ ['press','Phóng viên','Nghệ thuật & truyền thông','vest','426988','293952','eaab45','','press']
+];
+const ngheKT=new Map(NGHE_KT.map(r=>[r[0],r]));
+function muNghe(g,c){
+ const k=c.muNghe,h=c.vien;
+ if(!k)return;
+ const path=(d,f,w=6)=>duong(g,d,f,w);
+ if(k==='chef'){
+  path('M-101 -80L-107 -141C-185 -166 -116 -249 -61 -214C-39 -272 47 -269 65 -213C142 -245 170 -143 104 -139L98 -80Z','#fffdf6');
+  path('M-102 -110Q0 -129 101 -110M-55 -124L-65 -179M0 -130V-189M55 -124L65 -179',null,4)
+ }else if(k==='hard'||k==='army'||k==='bike'||k==='scrub'){
+  const f=k==='army'||k==='scrub'?c.ao:h;
+  path('M-139 -66Q-130 -199 0 -196Q130 -199 139 -66Z',f)
+  if(k==='hard'){path('M-20 -97L-24 -191Q0 -206 24 -191L20 -97',f);path('M-151 -76Q0 -107 151 -76L156 -57Q0 -68 -156 -57Z',f)}
+  if(k==='bike')path('M-143 -62L-131 25L-106 19L-100 -63M143 -62L131 25L106 19L100 -63',f)
+  if(k==='army')elip(g,0,-114,19,19,h,4)
+  if(k==='scrub')path('M-132 -78Q0 -97 132 -78',null,5)
+ }else if(k==='non'){path('M-205 -72L0 -213L205 -72Q0 -38 -205 -72Z',h);path('M-132 -79L0 -205L134 -78M-58 -74L0 -204L58 -74',null,3)}
+ else if(k==='straw'){elip(g,0,-77,178,27,'#f6cd78',6);path('M-107 -86L-87 -169Q0 -199 87 -169L107 -86Z','#f6cd78');path('M-100 -111H100L107 -85H-107Z','#a7583a')}
+ else if(k==='beret'){path('M-126 -91Q-180 -153 -67 -184Q85 -236 134 -126L102 -86Z','#622f48');path('M-24 -190L-34 -213',null,12)}
+ else if(k==='nurse'){path('M-80 -100L-84 -168Q0 -189 84 -168L80 -100Z','#fff');path('M-42 -132H42',null,7)}
+ else if(k==='side'){path('M-112 -115L-88 -196L60 -149L35 -104Z',c.ao);path('M-96 -146L40 -112',null,4);elip(g,-54,-145,9,9,h,2)}
+ else if(k==='sail'){path('M-112 -75L-135 -153Q0 -208 135 -153L112 -75Z','#fff');path('M-114 -112H114L111 -78H-111Z',h)}
+ else{
+  const f=k==='peak'?(c.nghe==='guard'?'#233952':c.ao):h;
+  path(k==='peak'?'M-112 -76L-148 -146Q0 -216 148 -146L112 -76Z':'M-124 -70Q-106 -180 0 -180Q113 -180 124 -70Z',f)
+  path('M-123 -79Q0 -92 110 -78L155 -58Q31 -46 -123 -60Z',k==='peak'?'#252735':f)
+  if(k==='peak'){duong(g,'M-110 -89Q0 -99 110 -89',null,6,'#efc650');elip(g,0,-130,20,20,'#f3c652',5);elip(g,0,-130,9,9,'#9e3829')}
+ }
+}
+function dauNghe(g,c){
+ const k=c.dauNghe,h=c.vien;
+ if(!k)return
+ const line=(d,f,w=5)=>duong(g,d,null,w,f),box=(x,y,w,z,f)=>{g.fillStyle=f;g.fillRect(x,y,w,z);g.strokeStyle=DEN;g.lineWidth=3;g.strokeRect(x,y,w,z)};
+ if(k==='steth'){line('M-32 -216Q-54 -138 -14 -140Q23 -140 7 -207M-14 -140Q-10 -80 33 -132','#183a4a',7);elip(g,32,-137,11,11,'#cadce1',4)}
+ if(k==='id'||k==='press'||k==='law'){line('M-31 -211L4 -142L38 -211',k==='law'?'#eee':h,8);box(-13,-147,36,47,'#fff');box(-5,-139,20,14,h);line('M-6 -114H14','#26334a',4)}
+ if(k==='badge'||k==='shield'||k==='wings'){box(-55,-199,27,10,h);box(28,-199,27,10,h);duong(g,'M19 -169H47V-151L33 -140L19 -151Z',h,3);if(k==='wings')line('M11 -171L31 -161L54 -171',h,6)}
+ if(k==='rescue'||k==='safety'){line('M-65 -130H65M-65 -106H65',h,12);line('M-32 -210V-134M32 -210V-134',h,10)}
+ if(k==='belt'){box(-68,-114,136,20,'#37271f');box(-12,-117,24,26,h)}
+ if(k==='scarf'||k==='chef'){duong(g,'M-50 -217L0 -185L50 -217L15 -174L32 -123L0 -146L-7 -177Z',k==='chef'?'#c43239':h,4)}
+ if(k==='chef')for(const y of [-159,-132,-105])for(const x of [-24,32])elip(g,x,y,4,4,DEN)
+ if(k==='tools'){line('M-18 -114L21 -159M-17 -155L22 -113','#dae5ec',9);elip(g,20,-160,9,9,'#a9c2cc',2)}
+ if(k==='bolt')duong(g,'M7 -182L-23 -139H-5L-13 -106L26 -154H8L20 -182Z','#ffe345',3)
+ if(k==='leaf')duong(g,'M0 -116Q-33 -136 -22 -158Q7 -158 0 -116Q32 -131 26 -157Q-6 -151 0 -116Z','#aee88a',3)
+ if(k==='bread')elip(g,3,-143,29,13,'#f9cd80',3,-.4)
+ if(k==='coffee'){elip(g,23,-139,10,9,null,4);duong(g,'M-20 -150H21L15 -123H-14Z','#f4e9d2',3)}
+ if(k==='tag'||k==='pin')box(15,-165,32,13,h)
+ if(k==='parcel'){box(-18,-158,45,37,'#e0b672');line('M4 -158V-141','#fff1c7',7)}
+ if(k==='camera'){line('M-40 -214L-19 -154M37 -214L19 -154',DEN,7);box(-33,-158,72,45,'#41404b');elip(g,3,-136,17,17,'#78b1c7',6);elip(g,0,-139,5,5,'#fff')}
+ if(k==='books'||k==='bag'){line('M-50 -213L60 -105',k==='bag'?'#613b2a':h,13);box(12,-138,45,45,k==='bag'?'#a8643b':'#903c49');line('M19 -131H52','#fff1ce',6)}
+ if(k==='paint')for(const [x,y,f] of [[-14,-157,'#df4a47'],[19,-145,'#3877d0'],[-4,-122,'#e7aa26']])elip(g,x,y,9,11,f)
+}
