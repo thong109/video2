@@ -1,0 +1,23 @@
+name = "hdvetay"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+REPO = "thong109/video2"
+# Nhánh của kho Phim-hay dùng để dựng phim hoạt hình 2D
+PH_REF = "main"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Claude không nhận yêu cầu từ một số nơi (vd Hồng Kông) -> gọi qua máy trung gian đặt ở Mỹ
+[[durable_objects.bindings]]
+name = "AIPROXY"
+class_name = "AiProxy"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AiProxy"]

@@ -1,0 +1,127 @@
+name: Dung phim anime
+run-name: "am ${{ inputs.job_id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Mã phim"
+        required: true
+      job:
+        description: "Nội dung (JSON: script, che, nhac, giong_ke)"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: am-${{ inputs.job_id }}
+jobs:
+  giong:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      viec: ${{ steps.viec.outputs.viec }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Nho thu vien
+        id: venv
+        uses: actions/cache@v4
+        with:
+          path: ~/venv
+          key: kc-venv-${{ runner.os }}-py312-${{ hashFiles('ke_chuyen/requirements.txt') }}-v1
+      - name: Nho mo hinh giong doc
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/vieneu
+            ~/.cache/ms-playwright
+          key: kc-models-v1
+      - name: Cai ffmpeg, phong chu
+        run: |
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk mesa-vulkan-drivers && break; sleep 10; done
+      - name: Cai thu vien
+        if: steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv ~/venv
+          ~/venv/bin/pip install -r ke_chuyen/requirements.txt
+          ~/venv/bin/pip install vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Doc loi
+        env:
+          JOB: ${{ inputs.job }}
+          SO_LUOT: "2"
+        run: |
+          printf '%s' "$JOB" > job.json
+          ~/venv/bin/python -u anime/lam_phim.py --giong job.json tam
+      - id: viec
+        run: |
+          echo "viec=$(cat tam/viec.json)" >> "$GITHUB_OUTPUT"
+          mkdir gui && cp tam/du_lieu.json tam/tieng.m4a tam/bia_doc.jpg gui/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goc
+          path: gui
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: loi
+          path: tam/info.json
+          retention-days: 1
+          if-no-files-found: ignore
+  hinh:
+    needs: giong
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        k: ${{ fromJSON(needs.giong.outputs.viec) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: goc
+          path: tam
+      - name: Cai ffmpeg, phong chu
+        run: |
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-cjk mesa-vulkan-drivers && break; sleep 10; done
+          pip install -q numpy playwright --break-system-packages
+      - name: Ve hinh
+        run: python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }} || python3 -u anime/lam_phim.py --phan tam ${{ matrix.k }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hinh-${{ matrix.k }}
+          path: tam/hinh_*.mp4
+          retention-days: 1
+          compression-level: 0
+  ghep:
+    needs: [giong, hinh]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: tam
+          merge-multiple: true
+      - name: Ghep phim
+        run: |
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && break; sleep 10; done
+          pip install -q numpy playwright --break-system-packages
+          mkdir -p out
+          if [ -f tam/du_lieu.json ]; then python3 -u anime/lam_phim.py --ghep tam out; elif [ -f tam/info.json ]; then cp tam/info.json out/; fi
+      - name: Dua phim len
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          mkdir -p out; [ -f out/info.json ] || echo '{"ok": false, "loai": "anime", "error": "Máy dựng bị dừng giữa chừng."}' > out/info.json
+          TAG="am-$JOB_ID"; ASSETS="out/info.json"
+          if grep -q '"ok": true' out/info.json; then ASSETS="$ASSETS $(ls out/*.mp4 out/bia_*.jpg)"; fi
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" $ASSETS --title "$TAG" --notes-file out/info.json --prerelease

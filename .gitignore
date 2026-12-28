@@ -1,0 +1,8 @@
+out/
+__pycache__/
+*.pyc
+job.json
+.dev.vars*
+.env*
+node_modules/
+.wrangler/
